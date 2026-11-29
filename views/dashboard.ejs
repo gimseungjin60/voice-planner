@@ -2,103 +2,99 @@
 <% const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
    const [y, m, d] = today.slice(0, 10).split("-").map(Number);
    const dow = WEEK[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
-   const hour = Number(today.slice(11, 13));
-   const greet = hour < 6 ? "늦은 밤이에요" : hour < 12 ? "좋은 아침이에요" : hour < 18 ? "좋은 오후예요" : "오늘 하루 수고했어요";
    // 이번 주 월~금 범위 (시간표 제목 옆)
    const mon = new Date(Date.UTC(y, m - 1, d) - ((new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7) * 86400000);
    const fri = new Date(mon.getTime() + 4 * 86400000);
    const mdOf = (t) => `${t.getUTCMonth() + 1}/${t.getUTCDate()}`; %>
 
-<%# 대시보드 구성 (2026-11-29 다시 설계)
-    1. 머리: 날짜 한 줄 + 오늘 요약 한 줄, 오른쪽에 브리핑·동기화
-    2. 말하기 바: 앱의 핵심 동작. 검색창처럼 한 줄로 길게 (AI 서비스들이 첫 화면에 입력창을 두는 방식)
-    3. 숫자 4개: 한 판에 가는 선으로만 나눔
-    4. 왼쪽 "오늘 이것부터"(무엇부터) · 오른쪽 타임라인(언제)
-    5. 이번 주 시간표 %>
+<%# 대시보드 구성 (2026-11-29 다시 설계: 노션 홈 + ChatGPT 입력창 구조)
+    1. 오른쪽 위: 연결된 서비스 + 동기화
+    2. 가운데: 날짜 한 줄 → 큰 질문 → 입력창(마이크 = 음성 메모, 글 = 음성 비서) → 바로 가기 칩
+    3. 숫자 4칸 → 오늘 이것부터 · 타임라인 → 이번 주 시간표 %>
 <main class="container dash">
-  <header class="d-head">
-    <div class="d-title">
-      <p class="d-greet"><%= user.user_name %>님, <%= greet %></p>
-      <h1 id="hero-date"><%= m %>월 <%= d %>일 <span class="dow"><%= dow %>요일</span></h1>
-      <p class="d-sum" id="hero-lead"><span>오늘 수업 <b><%= classes.length %></b>개</span><span id="hero-due"></span></p>
-    </div>
-    <div class="d-actions">
-      <div class="d-btns">
-        <button class="btn line" id="briefing-btn"><svg class="i" aria-hidden="true"><use href="#i-speaker"/></svg><span>브리핑 듣기</span></button>
-        <button class="btn line sync" id="sync-btn" title="구글·노션·LMS 동기화"><svg class="i sm" aria-hidden="true"><use href="#i-sync"/></svg><span>동기화</span></button>
-      </div>
-      <div class="d-conn">
-        <span class="connect-dots" id="connect-list" aria-label="연결된 서비스"></span>
-        <span class="sync-note" id="sync-note"></span>
-        <a class="d-conn-link" href="/settings">연동 관리</a>
-      </div>
-    </div>
-  </header>
-  <p class="briefing hidden" id="briefing-text" aria-live="polite"></p>
+  <div class="d-util">
+    <span class="connect-dots" id="connect-list" aria-label="연결된 서비스"></span>
+    <span class="sync-note" id="sync-note" aria-live="polite"></span>
+    <button class="d-sync" id="sync-btn" type="button" title="구글·노션·LMS 동기화"><svg class="i" aria-hidden="true"><use href="#i-sync"/></svg><span>동기화</span></button>
+  </div>
 
-  <a class="d-voice" href="/memo?start=1" aria-label="음성 메모 시작: 눌러서 말하면 할 일로 정리돼요">
-    <span class="d-voice-mic" aria-hidden="true"><svg class="i"><use href="#i-mic"/></svg></span>
-    <span class="d-voice-text">
-      <b>눌러서 말하면 할 일로 정리돼요</b>
-      <span class="d-voice-ex" aria-hidden="true"><span>“내일까지 SQL 실습 내야 해”</span><span>“금요일 3시 팀플 회의”</span><span>“다음 주 화요일 퀴즈”</span></span>
-    </span>
-    <span class="d-voice-wave" aria-hidden="true"><% for (let i = 0; i < 16; i++) { %><i style="--i:<%= i %>"></i><% } %></span>
-    <span class="d-voice-go" aria-hidden="true">말하기<svg class="i sm"><use href="#i-chevron"/></svg></span>
-  </a>
+  <section class="d-hero" aria-labelledby="hero-title">
+    <p class="d-eyebrow"><span id="hero-date"><%= m %>월 <%= d %>일 <%= dow %>요일</span><span>오늘 수업 <b><%= classes.length %></b>개</span><span id="hero-due">남은 마감 <span class="skel"></span>개</span></p>
+    <h1 id="hero-title"><span><%= user.user_name %>님,</span> <span>오늘은 무엇을 정리할까요?</span></h1>
+
+    <form class="ask" id="ask-form" autocomplete="off">
+      <label class="sr-only" for="ask-input">비서에게 할 말</label>
+      <input id="ask-input" name="q" type="text" placeholder="말하거나 적어 보세요…" autocomplete="off" enterkeyhint="send" maxlength="300" />
+      <a class="ask-mic" href="/memo?start=1" aria-label="음성 메모 시작" title="눌러서 말하면 할 일로 정리돼요"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg></a>
+      <button class="ask-send" type="submit" aria-label="비서에게 보내기"><svg class="i" aria-hidden="true"><use href="#i-arrow-up"/></svg></button>
+    </form>
+
+    <div class="d-chips">
+      <a class="d-chip" href="/memo?start=1"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span>말로 메모하기</span></a>
+      <button class="d-chip" id="briefing-btn" type="button"><svg class="i" aria-hidden="true"><use href="#i-speaker"/></svg><span>브리핑 듣기</span></button>
+      <button class="d-chip" type="button" data-ask="이번 주 마감 알려줘"><svg class="i" aria-hidden="true"><use href="#i-sparkles"/></svg><span>이번 주 마감 알려줘</span></button>
+      <button class="d-chip" type="button" data-ask="오늘 수업 뭐 있어?"><svg class="i" aria-hidden="true"><use href="#i-sparkles"/></svg><span>오늘 수업 뭐 있어?</span></button>
+    </div>
+    <p class="briefing hidden" id="briefing-text" aria-live="polite"></p>
+  </section>
 
   <div class="d-stats" aria-label="한눈에 보기">
     <a class="d-stat" href="/tasks">
       <span class="label"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>오늘 마감</span>
-      <span class="value" id="sum-today"><span class="skel" style="width: 28px; height: 30px"></span></span>
+      <span class="value"><b id="sum-today"><span class="skel"></span></b><i class="unit">개</i></span>
       <span class="hint">지금 이후 남은 마감</span>
     </a>
     <a class="d-stat" href="/tasks">
       <span class="label"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg>이번 주 마감</span>
-      <span class="value" id="sum-week"><span class="skel" style="width: 28px; height: 30px"></span></span>
+      <span class="value"><b id="sum-week"><span class="skel"></span></b><i class="unit">개</i></span>
       <span class="hint">7일 이내</span>
     </a>
     <a class="d-stat" href="/tasks" id="nearest-tile">
       <span class="label"><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg>가장 가까운 마감</span>
-      <span class="value" id="sum-nearest"><span class="skel" style="width: 72px; height: 30px"></span></span>
+      <span class="value"><b id="sum-nearest"><span class="skel wide"></span></b></span>
       <span class="hint" id="sum-nearest-title">&nbsp;</span>
     </a>
     <a class="d-stat" href="/inbox">
       <span class="label"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg>받은 편지함</span>
-      <span class="value"><span id="sum-inbox">-</span><span class="new-dot hidden" id="inbox-dot" aria-hidden="true"></span></span>
+      <span class="value"><b id="sum-inbox"><span class="skel"></span></b><i class="unit">건</i><span class="new-dot hidden" id="inbox-dot" aria-hidden="true"></span></span>
       <span class="hint">새 과제 후보</span>
     </a>
   </div>
 
   <div class="d-grid">
-    <section class="d-card d-focus" aria-labelledby="top-title">
-      <div class="d-card-head">
-        <h2 id="top-title">오늘 이것부터 <span class="badge ai"><svg class="i" aria-hidden="true"><use href="#i-sparkles"/></svg>AI 추천</span></h2>
+    <section class="d-card" aria-labelledby="top-title">
+      <header class="d-card-head">
+        <h2 id="top-title">오늘 이것부터</h2>
+        <span class="badge ai" id="top-ai"><svg class="i" aria-hidden="true"><use href="#i-sparkles"/></svg>AI 추천</span>
         <span class="fine" id="top-note"></span>
-      </div>
-      <ol class="top3" id="top-list"><li class="skeleton"><span class="skel" style="width: 80%"></span><span class="skel" style="width: 50%"></span></li></ol>
-      <a class="see-all" href="/tasks">할 일 보드에서 모두 보기<svg class="i sm" aria-hidden="true"><use href="#i-chevron"/></svg></a>
+        <a class="d-more" href="/tasks">모두 보기<svg class="i sm" aria-hidden="true"><use href="#i-chevron"/></svg></a>
+      </header>
+      <ol class="d-top" id="top-list">
+        <% for (let i = 0; i < 3; i++) { %><li class="skeleton"><span class="skel dot"></span><div><span class="skel" style="width: <%= 62 - i * 9 %>%"></span><span class="skel" style="width: <%= 38 + i * 6 %>%"></span></div></li><% } %>
+      </ol>
     </section>
 
-    <section class="d-card d-agenda" aria-labelledby="tl-title">
-      <div class="d-card-head">
+    <section class="d-card" aria-labelledby="tl-title">
+      <header class="d-card-head">
         <h2 id="tl-title">타임라인</h2>
         <div class="seg" id="tl-range" aria-label="타임라인 범위">
           <button class="active" data-range="today" aria-pressed="true">오늘</button>
           <button data-range="week" aria-pressed="false">이번 주</button>
         </div>
-      </div>
+      </header>
       <div id="tl-banner"></div>
-      <ul class="timeline" id="timeline" aria-live="polite">
-        <li class="empty" style="display: block"><span class="skel" style="width: 70%"></span><span class="skel" style="width: 45%"></span><span class="skel" style="width: 60%"></span></li>
+      <ul class="d-tl" id="timeline" aria-live="polite">
+        <% for (let i = 0; i < 3; i++) { %><li class="skeleton"><span class="skel" style="width: 34px"></span><div><span class="skel" style="width: <%= 58 - i * 10 %>%"></span><span class="skel" style="width: <%= 30 + i * 8 %>%"></span></div></li><% } %>
       </ul>
     </section>
   </div>
 
   <section class="d-card d-week" aria-labelledby="week-tt">
-    <div class="d-card-head">
-      <h2 id="week-tt">이번 주 시간표 <span class="fine num"><%= mdOf(mon) %> ~ <%= mdOf(fri) %></span></h2>
-      <a class="btn line sm" href="/timetable"><svg class="i sm" aria-hidden="true"><use href="#i-pencil"/></svg>시간표 편집</a>
-    </div>
+    <header class="d-card-head">
+      <h2 id="week-tt">이번 주 시간표</h2>
+      <span class="fine num"><%= mdOf(mon) %> ~ <%= mdOf(fri) %></span>
+      <a class="d-more" href="/timetable">시간표 편집<svg class="i sm" aria-hidden="true"><use href="#i-chevron"/></svg></a>
+    </header>
     <%- include('partials/tt-grid', { ttCompact: true }) %>
   </section>
 </main>

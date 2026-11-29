@@ -1,4 +1,5 @@
-<%# 주간 시간표 격자 (시간표·대시보드 공용). 필요한 값: subjects(schedules 포함), todayDow(선택), ttCompact(대시보드 미니) %>
+<%# 주간 시간표 격자 (시간표·대시보드 공용). 필요한 값: subjects(schedules 포함), todayDow(선택), ttCompact(대시보드 미니)
+    한 줄짜리 칸은 시간(.tm)·강의실(.rm)을 따로 감싼다: 휴대폰 대시보드처럼 칸이 좁을 때 CSS가 골라서 보여 준다 %>
 <% const TT_WEEK = ["일", "월", "화", "수", "목", "금", "토"];
    const toMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
    const pad = (n) => String(n).padStart(2, "0");
@@ -23,7 +24,7 @@
       </div>
     <% }) %>
     <% for (let h = from; h < to; h++) { %>
-      <div class="tt-hour" style="grid-row: <%= (h - from) * 12 + 2 %>"><%= pad(h) %>:00</div>
+      <div class="tt-hour" style="grid-row: <%= (h - from) * 12 + 2 %>"><%= pad(h) %><span class="mm">:00</span></div>
       <% days.forEach((d, i) => { %>
         <div class="tt-cell <%= d === todayDow ? 'today' : '' %>" style="grid-column: <%= i + 2 %>; grid-row: <%= (h - from) * 12 + 2 %> / span 12"></div>
       <% }) %>
@@ -34,7 +35,7 @@
       <a class="tt-slot<%= short ? ' short' : '' %>" href="/subjects/<%= x.subject_id %>" style="--c: <%= x.color %>; grid-column: <%= days.indexOf(x.day_of_week) + 2 %>; grid-row: <%= row(toMin(x.start_time)) %> / <%= row(toMin(x.end_time)) %>"
          aria-label="<%= x.name %> <%= TT_WEEK[x.day_of_week] %>요일 <%= range %>">
         <b><%= x.name %></b>
-        <% if (compact || short) { %><span><%= range %><%= x.room ? ' · ' + x.room : '' %></span>
+        <% if (compact || short) { %><span><i class="tm"><%= range %></i><% if (x.room) { %><i class="sep"> · </i><i class="rm"><%= x.room %></i><% } %></span>
         <% } else { %><span><%= range %></span><% if (x.room) { %><span><%= x.room %></span><% } %><% } %>
       </a>
     <% }) %>

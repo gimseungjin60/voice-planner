@@ -144,4 +144,13 @@
     const b = e.target.closest("[data-say]");
     if (b) send(b.dataset.say);
   });
+  // 대시보드 입력창·추천 문장처럼 패널 밖에서 글로 보낼 때: 마이크는 켜지 않고 패널만 열어 바로 보낸다
+  document.addEventListener("assistant:ask", (e) => {
+    const text = String(e.detail?.text || "").trim();
+    if (!text) return;
+    panel.classList.remove("hidden");
+    fab.classList.add("open");
+    fab.setAttribute("aria-expanded", "true");
+    send(text);
+  });
 })();

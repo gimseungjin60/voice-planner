@@ -20,6 +20,7 @@
   const p = locals.path || "";
   const pageKey = pageKeys[p] || pageKeys["/" + p.split("/")[1]] || "";
 %>
-<body<%- pageKey ? ` class="page-${pageKey}"` : "" %>>
+<%# app: 로그인한 화면(메뉴 있음). 넓은 화면에서 왼쪽 사이드바 자리만큼 본문을 민다 %>
+<body<%- user || pageKey ? ` class="${[user ? "app" : "", pageKey ? `page-${pageKey}` : ""].filter(Boolean).join(" ")}"` : "" %>>
 <%- include('icons') %>
 <% if (user) { %><%- include('nav') %><% } %>
