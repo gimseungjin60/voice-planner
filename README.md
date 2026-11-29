@@ -48,3 +48,4 @@ MySQL MCP는 `.env`가 아니라 셸 환경변수(DB_USER, DB_PASSWORD)를 읽�
 - `npm run dev` 개발 서버 / `npm start` 운영
 - `npm run check` 문법 검사 + 스모크 테스트 (Stop 훅이 자동 실행)
 - `npm run erd` 실제 DB → docs/ERD.md 갱신
+- `npm run seed:demo -- <이메일>` 시연용 예시 데이터를 그 계정에 넣기 (실제 학기처럼 만든 가짜 데이터. `--remove`를 붙이면 넣은 것만 지움)
