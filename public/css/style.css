@@ -6171,3 +6171,7 @@ body:has(main.dash) { background: #f6f6f8; }
 @media (max-width: 760px) {
   .d-week h2 .fine { display: none; }
 }
+/* 위 메뉴 "연동"은 넓은 화면에서만 (폰은 프로필 메뉴에 있음) */
+@media (max-width: 760px) {
+  .desk-only { display: none !important; }
+}
