@@ -27,8 +27,9 @@ function renderCounts(s) {
   $("sum-week").textContent = s.week;
   // 지난 마감은 제목 줄에서만 한 번 알린다. 없으면 오늘 남은 마감 수를 보여 준다
   $("hero-due").innerHTML = s.overdue
-    ? ` · 지난 마감 <b class="red">${s.overdue}개</b>`
-    : ` · 오늘 남은 마감 <b>${s.today}개</b>`;
+    ? `<span class="red">지난 마감 <b>${s.overdue}</b>개</span>`
+    : `<span>남은 마감 <b>${s.today}</b>개</span>`;
+  $("nearest-tile").classList.toggle("hot", !!s.nearest && dueInfo(s.nearest.due_at).cls.includes("due-red"));
 
   if (s.nearest) {
     const { short, cls } = dueInfo(s.nearest.due_at);
@@ -45,17 +46,33 @@ function renderTop(s) {
   $("top-note").textContent = s.ai_ok ? "" : "마감 순으로 골랐어요";
   $("top-list").innerHTML = s.top.length
     ? s.top
-        .map((t) => {
+        .map((t, i) => {
           const { label, cls } = dueInfo(t.due_at);
-          return `<li><div>
-            <div class="top3-title">${esc(t.title)}</div>
-            <div class="top3-meta">${chip(t.subject_name, t.subject_color)}${t.due_at ? `<span class="due ${cls}">${esc(label)}</span>` : ""}</div>
-            ${t.reason ? `<div class="top3-reason">${esc(t.reason)}</div>` : ""}</div></li>`;
+          const urgent = cls.includes("due-red") || cls.includes("due-over");
+          return `<li class="${urgent ? "urgent" : ""}" data-id="${t.task_id}">
+            <button class="check" type="button" aria-label="${esc(t.title)} 완료"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></button>
+            <div class="top3-body">
+              <div class="top3-title"><span class="rank">${i + 1}</span>${esc(t.title)}</div>
+              <div class="top3-meta">${t.subject_name ? chip(t.subject_name, t.subject_color, true) : '<span class="fine">과목 없음</span>'}${t.due_at ? `<span class="due ${cls}">${esc(label)}</span>` : ""}</div>
+              ${t.reason ? `<div class="top3-reason">${esc(t.reason)}</div>` : ""}
+            </div></li>`;
         })
         .join("")
     : `<li class="empty"><div class="empty-icon green"><svg class="i"><use href="#i-check"/></svg></div>
         <p class="title">오늘은 마음껏 쉬어도 돼요</p><p class="desc">남은 할 일이 없어요.</p></li>`;
 }
+
+// 오늘 이것부터: 체크하면 완료로 바꾸고 줄을 접은 뒤 다시 불러온다
+$("top-list").addEventListener("click", async (e) => {
+  const btn = e.target.closest(".check");
+  if (!btn) return;
+  const li = btn.closest("li");
+  li.classList.add("done");
+  const r = await api(`/api/tasks/${li.dataset.id}`, { method: "PATCH", body: { status: "done" } });
+  if (!r.ok) return li.classList.remove("done");
+  toast("완료했어요");
+  setTimeout(() => { loadSummary(); loadTimeline(); }, 450);
+});
 
 // ---------- 받은 편지함 새 후보 ----------
 async function loadInbox() {
@@ -92,8 +109,8 @@ function itemHtml(it, now, isNext) {
     ? `<div class="tl-title"><span class="t">${esc(it.title)}</span>${it.subject_name ? chip(it.subject_name, it.subject_color, true) : ""}</div>`
     : `<div class="tl-title"><span class="dot" style="${color}"></span><span class="t">${esc(it.title)}</span></div>
        ${it.location ? `<div class="tl-place">${esc(it.location)}</div>` : ""}`;
-  return `<li class="${past || done ? "past" : ""}">
-    <span class="tl-time">${task ? hm(start) : `${hm(start)}~${hm(end)}`}</span><span class="tl-kind">${KIND[it.kind]}</span>
+  return `<li class="k-${it.kind}${past || done ? " past" : ""}" style="${color}">
+    <span class="tl-time">${task ? hm(start) : `${hm(start)}<span class="tl-to">~${hm(end)}</span>`}</span><span class="tl-kind">${KIND[it.kind]}</span>
     <div class="tl-body">${body}</div><div>${right}</div></li>`;
 }
 
@@ -228,18 +245,35 @@ async function sync({ auto = false } = {}) {
   syncBtn.classList.remove("loading");
   syncBtn.querySelector("span").textContent = "동기화";
   if (!cal.ok && !mail.ok && !notion.ok && !lms.ok) return auto || toast(lms.not_connected ? cal.error || "구글·노션·LMS 중 하나를 연결하면 동기화할 수 있어요" : lms.error, { type: "fail" });
-  $("sync-note").textContent = `${[cal.ok || mail.ok ? "구글 캘린더·메일" : "", notion.ok ? "노션" : "", lms.ok ? "LMS" : ""].filter(Boolean).join("·")} · 방금 동기화`;
+  $("sync-note").textContent = `${[cal.ok || mail.ok ? "구글" : "", notion.ok ? "노션" : "", lms.ok ? "LMS" : ""].filter(Boolean).join("·")} 방금 동기화`;
   const googleOk = (!cal.ok && !mail.ok) || (cal.ok && mail.ok && !mail.data.ai_failed);
   if (!auto || mail.data?.found || mail.data?.auto_added || notionChanged || lms.data?.added) toast(syncMessage(cal, mail, notion, lms), { type: googleOk ? "sync" : "fail" });
   loadTimeline();
   loadInbox();
+  api("/api/integrations", { quiet: true }).then((r) => r.ok && renderConnect(r.data));
   if (notionChanged || lmsChanged) loadSummary();
 }
 syncBtn.addEventListener("click", () => sync());
 
 // 대시보드에 들어왔을 때 마지막 동기화가 10분 넘게 지났으면 자동 1회 (@Dev.md logic 9)
 // 구글·노션·LMS 중 하나라도 연결돼 있으면 (노션 양방향 동기화·LMS 과제 2026-11-27 추가)
+// ---------- 연결된 서비스 (연동 설정에 들어가지 않아도 무엇을 연결할 수 있는지 보이게) ----------
+const SERVICES = [
+  ["google", "구글 캘린더·메일", "logo-google", "일정·과제 메일"],
+  ["notion", "노션", "logo-notion", "할 일 주고받기"],
+  ["lms", "학교 LMS", "logo-lms", "과제·시험 마감"],
+];
+function renderConnect(data) {
+  $("connect-list").innerHTML = SERVICES.map(([key, name, logo, what]) => {
+    const x = data?.[key] || { connected: false };
+    const state = !x.connected ? "off" : x.expired ? "warn" : "on";
+    const tip = state === "off" ? `${name} 연결하기 · ${what}` : state === "warn" ? `${name} 다시 연결 필요` : `${name} 연결됨${x.last_synced_at ? ` · ${ago(x.last_synced_at)} 동기화` : ""}`;
+    return `<a class="cdot ${state}" href="/settings" title="${esc(tip)}" aria-label="${esc(tip)}"><span class="tile brand ${key}"><svg><use href="#${logo}"/></svg></span><i aria-hidden="true"></i></a>`;
+  }).join("");
+}
+
 api("/api/integrations", { quiet: true }).then((r) => {
+  renderConnect(r.ok ? r.data : null);
   if (!r.ok) return;
   const stale = (x) => x?.connected && !x.expired && Date.now() - (x.last_synced_at ? Date.parse(x.last_synced_at.replace(" ", "T") + "+09:00") : 0) > 10 * 60 * 1000;
   if (stale(r.data.google) || stale(r.data.notion) || stale(r.data.lms)) sync({ auto: true });

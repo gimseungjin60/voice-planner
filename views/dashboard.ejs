@@ -9,52 +9,78 @@
    const fri = new Date(mon.getTime() + 4 * 86400000);
    const mdOf = (t) => `${t.getUTCMonth() + 1}/${t.getUTCDate()}`; %>
 
-<main class="container">
-  <div class="dash-top">
-    <section class="today" aria-labelledby="hero-date">
-      <p class="greet"><%= user.user_name %>님, <%= greet %></p>
-      <h1 id="hero-date"><%= m %>월 <%= d %>일 <%= dow %>요일</h1>
-      <p class="lead" id="hero-lead">오늘 수업 <b><%= classes.length %>개</b><span id="hero-due"></span></p>
-      <div class="today-actions">
+<%# 대시보드 구성 (2026-11-29 다시 설계)
+    1. 머리: 날짜 한 줄 + 오늘 요약 한 줄, 오른쪽에 브리핑·동기화
+    2. 말하기 바: 앱의 핵심 동작. 검색창처럼 한 줄로 길게 (AI 서비스들이 첫 화면에 입력창을 두는 방식)
+    3. 숫자 4개: 한 판에 가는 선으로만 나눔
+    4. 왼쪽 "오늘 이것부터"(무엇부터) · 오른쪽 타임라인(언제)
+    5. 이번 주 시간표 %>
+<main class="container dash">
+  <header class="d-head">
+    <div class="d-title">
+      <p class="d-greet"><%= user.user_name %>님, <%= greet %></p>
+      <h1 id="hero-date"><%= m %>월 <%= d %>일 <span class="dow"><%= dow %>요일</span></h1>
+      <p class="d-sum" id="hero-lead"><span>오늘 수업 <b><%= classes.length %></b>개</span><span id="hero-due"></span></p>
+    </div>
+    <div class="d-actions">
+      <div class="d-btns">
         <button class="btn line" id="briefing-btn"><svg class="i" aria-hidden="true"><use href="#i-speaker"/></svg><span>브리핑 듣기</span></button>
-        <button class="btn text sync" id="sync-btn" title="구글 캘린더·메일 동기화"><svg class="i sm" aria-hidden="true"><use href="#i-sync"/></svg><span>동기화</span></button>
-        <span class="fine" id="sync-note">구글 캘린더·메일</span>
+        <button class="btn line sync" id="sync-btn" title="구글·노션·LMS 동기화"><svg class="i sm" aria-hidden="true"><use href="#i-sync"/></svg><span>동기화</span></button>
       </div>
-      <p class="briefing hidden" id="briefing-text" aria-live="polite"></p>
-    </section>
-    <section class="mic-panel" aria-label="음성 메모 바로 시작">
-      <a class="mic" href="/memo?start=1" aria-label="음성 메모 시작"><svg class="i"><use href="#i-mic"/></svg></a>
-      <p class="title">눌러서 말하면 할 일로 정리돼요</p>
-      <p class="fine">“내일까지 SQL 실습 내야 해”처럼 말해 보세요</p>
-    </section>
-  </div>
+      <div class="d-conn">
+        <span class="connect-dots" id="connect-list" aria-label="연결된 서비스"></span>
+        <span class="sync-note" id="sync-note"></span>
+        <a class="d-conn-link" href="/settings">연동 관리</a>
+      </div>
+    </div>
+  </header>
+  <p class="briefing hidden" id="briefing-text" aria-live="polite"></p>
 
-  <div class="stat-grid strip" aria-label="한눈에 보기">
-    <a class="stat" href="/tasks">
-      <span class="label">오늘 마감<svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span>
+  <a class="d-voice" href="/memo?start=1" aria-label="음성 메모 시작: 눌러서 말하면 할 일로 정리돼요">
+    <span class="d-voice-mic" aria-hidden="true"><svg class="i"><use href="#i-mic"/></svg></span>
+    <span class="d-voice-text">
+      <b>눌러서 말하면 할 일로 정리돼요</b>
+      <span class="d-voice-ex" aria-hidden="true"><span>“내일까지 SQL 실습 내야 해”</span><span>“금요일 3시 팀플 회의”</span><span>“다음 주 화요일 퀴즈”</span></span>
+    </span>
+    <span class="d-voice-wave" aria-hidden="true"><% for (let i = 0; i < 16; i++) { %><i style="--i:<%= i %>"></i><% } %></span>
+    <span class="d-voice-go" aria-hidden="true">말하기<svg class="i sm"><use href="#i-chevron"/></svg></span>
+  </a>
+
+  <div class="d-stats" aria-label="한눈에 보기">
+    <a class="d-stat" href="/tasks">
+      <span class="label"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>오늘 마감</span>
       <span class="value" id="sum-today"><span class="skel" style="width: 28px; height: 30px"></span></span>
       <span class="hint">지금 이후 남은 마감</span>
     </a>
-    <a class="stat" href="/tasks">
-      <span class="label">이번 주 마감<svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+    <a class="d-stat" href="/tasks">
+      <span class="label"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg>이번 주 마감</span>
       <span class="value" id="sum-week"><span class="skel" style="width: 28px; height: 30px"></span></span>
       <span class="hint">7일 이내</span>
     </a>
-    <a class="stat" href="/tasks" id="nearest-tile">
-      <span class="label">가장 가까운 마감<svg class="i" aria-hidden="true"><use href="#i-flag"/></svg></span>
+    <a class="d-stat" href="/tasks" id="nearest-tile">
+      <span class="label"><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg>가장 가까운 마감</span>
       <span class="value" id="sum-nearest"><span class="skel" style="width: 72px; height: 30px"></span></span>
       <span class="hint" id="sum-nearest-title">&nbsp;</span>
     </a>
-    <a class="stat" href="/inbox">
-      <span class="label">받은 편지함<svg class="i" aria-hidden="true"><use href="#i-mail"/></svg></span>
+    <a class="d-stat" href="/inbox">
+      <span class="label"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg>받은 편지함</span>
       <span class="value"><span id="sum-inbox">-</span><span class="new-dot hidden" id="inbox-dot" aria-hidden="true"></span></span>
       <span class="hint">새 과제 후보</span>
     </a>
   </div>
 
-  <div class="grid-2">
-    <section class="card" aria-labelledby="tl-title">
-      <div class="card-head">
+  <div class="d-grid">
+    <section class="d-card d-focus" aria-labelledby="top-title">
+      <div class="d-card-head">
+        <h2 id="top-title">오늘 이것부터 <span class="badge ai"><svg class="i" aria-hidden="true"><use href="#i-sparkles"/></svg>AI 추천</span></h2>
+        <span class="fine" id="top-note"></span>
+      </div>
+      <ol class="top3" id="top-list"><li class="skeleton"><span class="skel" style="width: 80%"></span><span class="skel" style="width: 50%"></span></li></ol>
+      <a class="see-all" href="/tasks">할 일 보드에서 모두 보기<svg class="i sm" aria-hidden="true"><use href="#i-chevron"/></svg></a>
+    </section>
+
+    <section class="d-card d-agenda" aria-labelledby="tl-title">
+      <div class="d-card-head">
         <h2 id="tl-title">타임라인</h2>
         <div class="seg" id="tl-range" aria-label="타임라인 범위">
           <button class="active" data-range="today" aria-pressed="true">오늘</button>
@@ -66,18 +92,10 @@
         <li class="empty" style="display: block"><span class="skel" style="width: 70%"></span><span class="skel" style="width: 45%"></span><span class="skel" style="width: 60%"></span></li>
       </ul>
     </section>
-
-    <section class="card" aria-labelledby="top-title">
-      <div class="card-head" style="margin-bottom: 4px">
-        <h2 id="top-title">오늘 이것부터 <span class="badge ai">AI 추천</span><span class="fine" id="top-note"></span></h2>
-      </div>
-      <ol class="top3" id="top-list"><li class="skeleton"><span class="skel" style="width: 80%"></span><span class="skel" style="width: 50%"></span></li></ol>
-      <div class="card-foot"><a class="link" href="/tasks">할 일 보드에서 모두 보기<svg class="i sm" aria-hidden="true"><use href="#i-chevron"/></svg></a></div>
-    </section>
   </div>
 
-  <section class="card" aria-labelledby="week-tt" style="margin-top: 20px">
-    <div class="card-head">
+  <section class="d-card d-week" aria-labelledby="week-tt">
+    <div class="d-card-head">
       <h2 id="week-tt">이번 주 시간표 <span class="fine num"><%= mdOf(mon) %> ~ <%= mdOf(fri) %></span></h2>
       <a class="btn line sm" href="/timetable"><svg class="i sm" aria-hidden="true"><use href="#i-pencil"/></svg>시간표 편집</a>
     </div>
