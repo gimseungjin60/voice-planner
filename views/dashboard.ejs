@@ -12,7 +12,7 @@
     2. 가운데: 날짜 한 줄 → 큰 질문 → 입력창(마이크 = 음성 메모, 글 = 음성 비서) → 바로 가기 칩
     3. 숫자 4칸 → 오늘 이것부터 · 타임라인 → 이번 주 시간표
        (3번의 글자는 검정·회색. 색은 아이콘 칸·체크 동그라미·타임라인 막대·급한 마감 알약 같은 작은 표시에만 쓴다) %>
-<main class="container dash">
+<main class="container dash" data-uid="<%= user.user_id %>">
   <div class="d-util">
     <span class="connect-dots" id="connect-list" aria-label="연결된 서비스"></span>
     <span class="sync-note" id="sync-note" aria-live="polite"></span>
@@ -104,4 +104,5 @@
 </main>
 <script id="classes-data" type="application/json"><%- JSON.stringify(classes).replace(/</g, '\\u003c') %></script>
 <script src="/js/dashboard.js" defer></script>
+<script src="/js/tour.js" defer></script>
 <%- include('partials/footer') %>
