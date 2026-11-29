@@ -38,6 +38,7 @@
         <% more.forEach(([href, label]) => { %>
           <a role="menuitem" href="<%= href %>" <%- isActive(href) ? 'aria-current="page"' : '' %>><%= label %></a>
         <% }) %>
+        <a role="menuitem" class="menu-tour" href="/?tour=1">처음 안내 다시 보기</a>
         <button role="menuitem" class="logout" id="logout-btn" type="button">로그아웃</button>
       </div>
     </details>

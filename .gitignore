@@ -6,3 +6,4 @@ node_modules/
 docs/screenshots/*.tmp
 *.log
 .playwright-mcp/
+.seed-demo.json
