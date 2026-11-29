@@ -1180,6 +1180,8 @@ a.row {
   background: var(--orange-dot);
 }
 .status-dot.live {
+  display: inline-flex; /* 음성 메모 화면의 .live(세로 배치)가 같이 걸려 점이 글자 위로 올라가던 것 */
+  flex-direction: row;
   color: var(--red);
 }
 .status-dot.live::before {
@@ -5667,7 +5669,7 @@ a.wb-block:hover {
 }
 @media (max-width: 1100px) {
   .cal-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr); /* 1fr만 쓰면 안쪽 내용 폭(400px)만큼 벌어져 휴대폰에서 화면 밖으로 넘친다 */
   }
   .cal-side {
     position: static;
