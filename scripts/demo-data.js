@@ -56,7 +56,7 @@ function build(monday) {
     },
   ];
 
-  // 음성 메모 (짧은 메모 + 강의 녹음)
+  // 음성 메모 (짧은 메모 + 강의 녹음). 요약은 AI가 쓰는 형식 그대로: 상대 날짜 대신 실제 날짜
   const memos = [
     {
       key: "m_spring_lec",
@@ -88,7 +88,7 @@ function build(monday) {
       at: at(-4, "19:04"),
       transcript:
         "디지털공학 교수님이 다음 주 목요일 수업 전까지 카운터 회로 설계 과제 내라고 하셨어",
-      summary: "디지털공학응용: 카운터 회로 설계 과제 (다음 주 목 수업 전)",
+      summary: `카운터 회로 설계 과제 ${md(3)} 16:20까지`,
     },
     {
       key: "m_cap",
@@ -98,7 +98,7 @@ function build(monday) {
       at: at(-3, "17:22"),
       transcript:
         "캡스톤 최종 보고서 초안 다음 주 금요일 저녁 여섯 시까지 써서 조원들한테 공유하기. 그리고 내일 시연 영상 찍기로 했어",
-      summary: "심화응용프로젝트: 최종 보고서 초안(다음 주 금 18시) · 시연 영상 촬영(내일)",
+      summary: `최종 보고서 초안 ${md(4)} 18:00까지 · 시연 영상 촬영 ${md(-2)}`,
     },
     {
       key: "m_lib",
@@ -107,7 +107,7 @@ function build(monday) {
       sec: 5,
       at: at(-2, "11:06"),
       transcript: "다음 주 토요일까지 도서관 책 반납하기",
-      summary: "도서관 책 반납 (다음 주 토)",
+      summary: `도서관 책 반납 ${md(5)}까지`,
     },
     {
       key: "m_web",
@@ -117,7 +117,7 @@ function build(monday) {
       at: at(-1, "13:15"),
       transcript:
         "웹개발실습 발표 자료 오늘 저녁 여덟 시까지 만들고, 내일 수업 시간에 기말 발표하기",
-      summary: "웹개발실습: 발표 자료 만들기(오늘 20시) · 기말 발표(내일 수업)",
+      summary: `발표 자료 만들기 ${md(-1)} 20:00까지 · 기말 발표 ${md(0)}`,
     },
     {
       key: "m_os",
@@ -126,7 +126,7 @@ function build(monday) {
       sec: 5,
       at: at(-1, "18:42"),
       transcript: "내일 밤까지 운영체제 5장 연습문제 풀어야 해",
-      summary: "운영체제 5장 연습문제 풀이 (내일 밤)",
+      summary: `5장 연습문제 풀이 ${md(0)}까지`,
     },
   ];
 
