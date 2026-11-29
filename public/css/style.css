@@ -6145,6 +6145,9 @@ a.wb-block:hover {
 .dash {
   --d-ease: cubic-bezier(0.23, 1, 0.32, 1);
   --d-col: 960px;
+  /* 칸·카드 공용 그림자: 입력창보다 옅게 (떠 보이기만 하고 무겁지 않게) */
+  --d-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 2px 10px rgba(0, 0, 0, 0.03);
+  --d-shadow-up: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.07);
   position: relative;
   max-width: none;
 }
@@ -6499,11 +6502,17 @@ a.wb-block:hover {
   text-align: left;
 }
 
-/* ---------- 숫자 4칸: 테두리 없는 옅은 회색 칸 (토스의 평평한 카드) ---------- */
+/* ---------- 숫자 4칸 · 카드 두 장 ----------
+   2026-11-29 저녁에 다시 다듬음 ("눈에 안 들어오고 밋밋하다, 색이 많아 복잡하다")
+   - 색은 검정·회색에 빨강 하나만: 오늘 마감·지난 마감·'지금' 선. 과목색 점과 주황·초록·파랑 칩 바탕은 이 구역에서 쓰지 않는다
+     (과목색은 바로 아래 시간표에서만. 급한 정도는 색 세 가지 대신 빨강 → 검정 → 회색 글자로)
+   - 칸은 전부 같은 모양: 흰 바탕 + 가는 선 + 아주 옅은 그림자 (입력창과 같은 말투). 회색 칸과 선 카드를 섞지 않는다
+   - 순서는 글자 크기로만 만든다: 숫자 34 → 카드 제목 18 → 줄 제목 16 → 설명 13
+   - 한 줄에서 눈이 갈 곳은 둘뿐: 왼쪽 제목, 오른쪽 D-day (칩 대신 글자) */
 .d-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
   max-width: var(--d-col);
   margin-top: 48px;
 }
@@ -6511,38 +6520,40 @@ a.wb-block:hover {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 16px 18px 17px;
-  border-radius: 16px;
-  background: var(--fill-2);
+  padding: 18px 20px;
+  border: 1px solid var(--line-2);
+  border-radius: 20px;
+  background: var(--bg);
+  box-shadow: var(--d-shadow);
   color: var(--ink);
-  transition: background-color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.2s ease,
+    transform 0.16s var(--d-ease);
 }
 .d-stat:hover {
-  background: var(--fill-1);
+  border-color: var(--line-strong);
+  box-shadow: var(--d-shadow-up);
   color: var(--ink);
 }
-.d-stat .label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--ink-3);
-  font-size: 13px;
-  font-weight: 500;
+.d-stat:active {
+  transform: scale(0.98);
 }
-.d-stat .label .i {
-  width: 15px;
-  height: 15px;
-  color: var(--ink-4);
+.d-stat .label {
+  color: var(--ink-3);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
 }
 .d-stat .value {
   display: flex;
   align-items: baseline;
-  gap: 2px;
-  height: 34px;
-  margin-top: 8px;
-  font-size: 26px;
-  line-height: 34px;
-  letter-spacing: -0.03em;
+  gap: 3px;
+  height: 44px;
+  margin-top: 4px;
+  font-size: var(--fs-stat);
+  line-height: 44px;
+  letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
 .d-stat .value b {
@@ -6552,68 +6563,64 @@ a.wb-block:hover {
   color: var(--red);
 }
 .d-stat .unit {
-  color: var(--ink-3);
-  font-size: 15px;
+  font-size: 17px;
   font-style: normal;
   font-weight: 600;
-  line-height: 1; /* 단위 글자가 숫자 줄 높이(34px)를 밀어 올리지 않게 */
-  letter-spacing: -0.01em;
+  line-height: 1; /* 단위 글자가 숫자 줄 높이를 밀어 올리지 않게 */
+  letter-spacing: -0.02em;
 }
 .d-stat .value.na .unit {
   display: none;
-}
-.d-stat .new-dot {
-  align-self: center;
-  width: 7px;
-  height: 7px;
-  margin-left: 6px;
 }
 .d-stat .hint {
   overflow: hidden;
   margin-top: 2px;
   color: var(--ink-3);
   font-size: 13px;
+  line-height: 20px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .d-stat .skel {
   display: inline-block;
-  width: 26px;
-  height: 24px;
+  width: 30px;
+  height: 28px;
   margin: 0;
+  border-radius: 8px;
   vertical-align: -4px;
 }
 .d-stat .skel.wide {
-  width: 72px;
+  width: 92px;
 }
 
-/* ---------- 카드 두 장: 무엇부터 · 언제 (가는 선, 그림자 없음) ---------- */
+/* 카드: 무엇부터 · 언제 */
 .d-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
   align-items: stretch;
   max-width: var(--d-col);
-  margin-top: 12px;
+  margin-top: 14px;
 }
 .d-card {
   min-width: 0;
-  padding: 18px 20px 12px;
+  padding: 22px 24px 14px;
   border: 1px solid var(--line-2);
-  border-radius: 16px;
+  border-radius: 20px;
   background: var(--bg);
+  box-shadow: var(--d-shadow);
 }
 .d-card-head {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-height: 38px;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 .d-card-head h2 {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   white-space: nowrap;
 }
 .d-card-head .fine {
@@ -6624,6 +6631,21 @@ a.wb-block:hover {
 }
 .d-card-head .seg {
   margin-left: auto;
+}
+/* 'AI 추천': 파란 배지 대신 회색 글자 한 줄 */
+.d-ai {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.d-ai .i {
+  width: 13px;
+  height: 13px;
 }
 .d-more {
   display: inline-flex;
@@ -6649,101 +6671,119 @@ a.wb-block:hover {
 .d-card .empty {
   padding: 28px 12px 24px;
 }
-/* 뼈대 한 줄은 실제 한 줄과 높이가 같다 (68px · 타임라인 56px): 불러온 뒤에 아래 카드가 밀리지 않게 */
+/* 뼈대 한 줄은 실제 한 줄과 높이가 같다 (72px · 타임라인 58px): 불러온 뒤에 아래 카드가 밀리지 않게 */
 .d-card li.skeleton {
   display: grid;
-  grid-template-columns: 20px minmax(0, 1fr);
-  gap: 0 12px;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 0 14px;
   align-items: center;
-  height: 68px;
+  height: 72px;
 }
 .d-card li.skeleton .skel {
-  height: 11px;
-  margin: 0 0 11px;
+  height: 12px;
+  margin: 0 0 12px;
 }
 .d-card li.skeleton .skel:last-child {
   margin-bottom: 0;
 }
 .d-card li.skeleton .skel.dot {
   align-self: start;
-  width: 20px;
-  height: 20px;
-  margin: 13px 0 0;
+  width: 22px;
+  height: 22px;
+  margin: 15px 0 0;
   border-radius: 50%;
 }
 .d-tl > li.skeleton {
   grid-template-columns: 44px minmax(0, 1fr);
-  height: 56px;
+  height: 58px;
 }
 .d-tl > li.skeleton > .skel {
   align-self: start;
   margin: 14px 0 0;
 }
 
-/* 오늘 이것부터: 동그라미 체크 | 제목 · 마감 칩 / 과목 · 고른 이유 */
+/* 오늘 이것부터: 동그라미 체크 | 제목 / 과목 · 고른 이유 | D-day / 마감 시각 */
 .d-top {
-  margin: 0 -8px;
+  margin: 0 -10px;
 }
 .d-top > li:not(.empty):not(.skeleton) {
-  position: relative;
   display: grid;
-  grid-template-columns: 20px minmax(0, 1fr) auto;
-  gap: 2px 12px;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 0 14px;
   align-items: start;
-  padding: 12px 8px;
-  border-radius: 10px;
+  padding: 14px 10px;
+  border-radius: 12px;
   transition:
     background-color 0.12s ease,
     opacity 0.3s ease;
 }
 .d-top > li.skeleton {
-  margin: 0 8px;
-}
-.d-top > li:not(.empty):not(.skeleton) + li::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 8px;
-  left: 40px;
-  height: 1px;
-  background: var(--line-3);
+  margin: 0 10px;
 }
 .d-top > li:not(.empty):not(.skeleton):hover {
   background: var(--fill-3);
 }
 .d-top .check {
+  width: 22px;
+  height: 22px;
   margin-top: 1px;
+  border-color: var(--gray-dot-2);
+}
+.d-top .check.on {
+  border-color: var(--ink);
+  background-color: var(--ink);
 }
 .d-top .t {
   display: -webkit-box;
   overflow: hidden;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
-  line-height: 22px;
-  letter-spacing: -0.015em;
+  line-height: 24px;
+  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2; /* 긴 제목은 두 줄까지만. 전체는 할 일 화면에서 */
 }
-.d-top .due {
-  height: 22px;
-}
 .d-top .meta {
-  grid-column: 2 / -1;
+  grid-column: 2;
   color: var(--ink-3);
   font-size: 13px;
   line-height: 20px;
 }
-.d-top .meta .chip {
-  height: 20px;
-  margin-right: 5px;
-  color: var(--ink-3);
-  vertical-align: top;
+.d-top .meta:empty {
+  display: none;
 }
-.d-top .why::before {
-  content: "·";
-  margin-right: 7px;
+.d-top .meta i {
   color: var(--gray-dot-2);
+  font-style: normal;
+}
+/* 오른쪽: D-day(굵게) 아래에 마감 시각. 급한 정도는 글자 색으로만 */
+.d-top .when {
+  display: flex;
+  flex-direction: column;
+  grid-row: 1 / span 2;
+  grid-column: 3;
+  align-items: flex-end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.d-top .when b {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 24px;
+  letter-spacing: -0.02em;
+}
+.d-top .when span {
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 20px;
+}
+.d-top .when.red b {
+  color: var(--red);
+}
+.d-top .when.far b {
+  color: var(--ink-3);
+  font-weight: 600;
 }
 .d-top li.done {
   opacity: 0.5;
@@ -6753,7 +6793,7 @@ a.wb-block:hover {
   text-decoration: line-through;
 }
 
-/* 타임라인: 시각 | 색 막대 | 제목 + 종류·장소 | 상태 칩 */
+/* 타임라인: 시각 | 막대 | 제목 + 종류·장소 | 상태(글자) */
 /* 줄이 많아도(이번 주 보기) 카드 높이는 그대로 두고 목록 안에서 민다 (노션 홈 위젯처럼. 옆 카드가 덩달아 길어지지 않는다)
    좁은 화면은 카드가 한 줄로 쌓이니 다 펼친다 */
 @media (min-width: 901px) {
@@ -6779,11 +6819,11 @@ a.wb-block:hover {
   grid-template-columns: 44px 3px minmax(0, 1fr) auto;
   gap: 0 12px;
   align-items: start;
-  padding: 8px 0;
+  padding: 9px 0;
 }
 .d-tl .time {
   color: var(--ink);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 22px;
   text-align: right;
@@ -6796,33 +6836,19 @@ a.wb-block:hover {
   font-weight: 500;
   line-height: 18px;
 }
+/* 막대는 색을 쓰지 않는다: 앞으로 올 일은 검정, 지난 일은 옅은 회색 */
 .d-tl .bar {
   align-self: stretch;
   min-height: 40px;
   border-radius: 2px;
-  background: var(--gray-dot-2);
-}
-.d-tl .k-class .bar {
-  background: var(--c, var(--gray-dot));
-}
-.d-tl .k-event .bar {
-  background: var(--ink-2);
-}
-.d-tl .k-event.google .bar {
-  background: var(--blue);
-}
-.d-tl .k-task.red .bar {
-  background: var(--red);
-}
-.d-tl .k-task.orange .bar {
-  background: var(--orange-dot);
+  background: var(--ink);
 }
 .d-tl .t {
   overflow: hidden;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 22px;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -6834,9 +6860,20 @@ a.wb-block:hover {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.d-tl .due,
-.d-tl .badge {
-  height: 22px;
+.d-tl .st {
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 22px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.d-tl .st.red {
+  color: var(--red);
+  font-weight: 700;
+}
+.d-tl .st.near {
+  color: var(--ink);
 }
 .d-tl li.past .time,
 .d-tl li.past .t {
@@ -6844,7 +6881,7 @@ a.wb-block:hover {
   font-weight: 500;
 }
 .d-tl li.past .bar {
-  opacity: 0.4;
+  background: var(--line);
 }
 /* 지금: 빨간 시각 + 가는 선 */
 .d-tl > li.now {
@@ -6905,7 +6942,15 @@ a.wb-block:hover {
   gap: 10px;
   margin: 2px 0 8px;
   padding: 8px 8px 8px 14px;
+  background: var(--fill-2); /* 안내 띠도 회색으로 (파랑·주황 바탕은 쓰지 않는다. 만료 경고만 아이콘이 주황) */
+  color: var(--ink-2);
   font-size: 13px;
+}
+.dash .banner > .i {
+  color: var(--ink-3);
+}
+.dash .banner.warn > .i {
+  color: var(--orange-text);
 }
 .dash .banner .btn.sm {
   height: 32px;
@@ -6916,8 +6961,8 @@ a.wb-block:hover {
 /* ---------- 이번 주 시간표: 카드 테두리 하나만 (표의 바깥 선은 뺀다) ---------- */
 .d-week {
   max-width: var(--d-col);
-  margin-top: 12px;
-  padding-bottom: 18px;
+  margin-top: 14px;
+  padding-bottom: 22px;
 }
 .d-week .d-card-head {
   margin-bottom: 8px;
@@ -6991,10 +7036,20 @@ a.wb-block:hover {
     margin-top: 28px;
   }
   .d-stat {
-    padding: 14px 16px 15px;
+    padding: 15px 16px;
+    border-radius: 18px;
+  }
+  .d-stat .label {
+    font-size: 13px;
   }
   .d-stat .value {
-    font-size: 24px;
+    height: 40px;
+    margin-top: 2px;
+    font-size: 30px;
+    line-height: 40px;
+  }
+  .d-stat .unit {
+    font-size: 16px;
   }
   .d-grid,
   .d-week {
@@ -7002,7 +7057,8 @@ a.wb-block:hover {
     margin-top: 10px;
   }
   .d-card {
-    padding: 16px 16px 10px;
+    padding: 18px 18px 10px;
+    border-radius: 18px;
   }
   .d-week {
     padding-bottom: 16px;
@@ -7060,21 +7116,16 @@ a.wb-block:hover {
       display: block;
     }
   }
-  /* 마감 칩은 제목 아래 줄로 (그만큼 한 줄이 높아지니 뼈대도 같이) */
+  /* 오늘 이것부터: 오른쪽 D-day 열은 휴대폰에서도 그대로 (글자 두 줄이라 좁아도 들어간다) */
+  .d-top {
+    margin: 0 -8px;
+  }
   .d-top > li:not(.empty):not(.skeleton) {
-    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 0 12px;
+    padding: 13px 8px;
   }
   .d-top > li.skeleton {
-    height: 98px;
-  }
-  .d-top .due {
-    grid-column: 2;
-    grid-row: 3;
-    justify-self: start;
-    margin-top: 6px;
-  }
-  .d-top .meta {
-    grid-column: 2;
+    margin: 0 8px;
   }
   .d-tl > li.it {
     grid-template-columns: 40px 3px minmax(0, 1fr) auto;

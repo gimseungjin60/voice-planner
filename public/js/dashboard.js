@@ -4,6 +4,15 @@ const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 const kstNow = () => new Date(Date.now() + 9 * 3600000).toISOString().replace("T", " ").slice(0, 19);
 const addDays = (ymd, n) => new Date(Date.parse(ymd) + n * 86400000).toISOString().slice(0, 10);
 const hm = (v) => v.slice(11, 16);
+// 마감이 급한 정도는 글자 색 하나로만 보여 준다: 오늘·지남 = 빨강(red), 사흘 안 = 검정(near), 그 뒤 = 회색(far). 칩 바탕색은 쓰지 않는다
+const dueTone = (cls) => (cls.includes("due-red") ? "red" : cls.includes("due-orange") ? "near" : "far");
+// 마감 시각을 말하듯: 오늘 21:00 · 내일 18:00 · 12/2 (수) 23:59
+function dueWhen(due) {
+  const today = kstNow().slice(0, 10);
+  const day = due.slice(0, 10);
+  const head = day === today ? "오늘" : day === addDays(today, 1) ? "내일" : day === addDays(today, -1) ? "어제" : `${md(due)} (${WEEK[new Date(day + "T12:00:00Z").getUTCDay()]})`;
+  return `${head} ${hm(due)}`;
+}
 
 // ---------- 입력창 ----------
 // 비어 있으면 검은 마이크(음성 메모 화면으로), 글을 적으면 보내기 버튼이 나타나 음성 비서 패널이 답한다
@@ -77,16 +86,17 @@ function renderTop(s) {
   $("top-list").innerHTML = s.top.length
     ? s.top
         .map((t) => {
-          const { label, cls } = dueInfo(t.due_at);
+          // 한 줄 = 체크 | 제목 / 과목 · 고른 이유 | D-day / 마감 시각 (칩·과목색 점 없이 글자만)
+          const { short, cls } = dueInfo(t.due_at);
           return `<li data-id="${t.task_id}" data-status="${esc(t.status || "todo")}">
             <button class="check" type="button" aria-label="${esc(t.title)} 완료로 표시"></button>
             <p class="t">${esc(t.title)}</p>
-            ${t.due_at ? `<span class="due ${cls}">${esc(label)}</span>` : ""}
-            <p class="meta">${chip(t.subject_name, t.subject_color, true)}${t.reason ? `<span class="why">${esc(t.reason)}</span>` : ""}</p>
+            ${t.due_at ? `<p class="when ${dueTone(cls)}"><b>${esc(short)}</b><span>${esc(dueWhen(t.due_at))}</span></p>` : ""}
+            <p class="meta">${[t.subject_name, t.reason].filter(Boolean).map(esc).join(`<i aria-hidden="true"> · </i>`)}</p>
           </li>`;
         })
         .join("")
-    : `<li class="empty"><div class="empty-icon green"><svg class="i"><use href="#i-check"/></svg></div>
+    : `<li class="empty"><div class="empty-icon"><svg class="i"><use href="#i-check"/></svg></div>
         <p class="title">오늘은 마음껏 쉬어도 돼요</p><p class="desc">남은 할 일이 없어요.</p></li>`;
 }
 
@@ -124,7 +134,6 @@ async function loadInbox() {
   const r = await api("/api/inbox?status=pending", { quiet: true });
   const n = r.ok ? r.data.counts.pending : 0;
   setNum("sum-inbox", r.ok ? n : "-");
-  $("inbox-dot").classList.toggle("hidden", !n);
 }
 
 // ---------- 통합 타임라인 ----------
@@ -134,11 +143,11 @@ let range = "today";
 function soon(start, now) {
   const min = Math.round((Date.parse(start.replace(" ", "T")) - Date.parse(now.replace(" ", "T"))) / 60000);
   if (min <= 0 || min > 180) return "";
-  return `<span class="badge soon">${min < 60 ? `${min}분 후` : `${Math.floor(min / 60)}시간 후`}</span>`;
+  return `<span class="st near">${min < 60 ? `${min}분 후` : `${Math.floor(min / 60)}시간 후`}</span>`;
 }
 
-// 한 줄 = 시각 | 색 막대 | 제목 + (종류 · 과목/장소) | 상태 칩
-// 막대 색: 수업은 과목색, 일정은 파랑(구글)·진회색(직접 넣은 것), 마감은 급한 정도(빨강·주황·회색)
+// 한 줄 = 시각 | 막대 | 제목 + (종류 · 과목/장소) | 상태(글자)
+// 막대는 색을 쓰지 않는다: 앞으로 올 일은 검정, 지난 일은 옅은 회색. 급한 마감만 오른쪽 글자가 빨강
 function itemHtml(it, now, isNext) {
   const task = it.kind === "task";
   const start = task ? it.due_at : it.start_at;
@@ -146,12 +155,11 @@ function itemHtml(it, now, isNext) {
   const done = it.status === "done";
   const past = !task && end < now;
   const due = task ? dueInfo(it.due_at) : null;
-  const tone = task ? (done ? "" : due.cls.includes("due-red") ? " red" : due.cls.includes("due-orange") ? " orange" : "") : it.provider === "google" ? " google" : "";
   let right = "";
-  if (task) right = done ? `<span class="due done">완료</span>` : `<span class="due ${due.cls}">${esc(due.short)}</span>`;
+  if (task) right = done ? `<span class="st">완료</span>` : `<span class="st ${dueTone(due.cls)}">${esc(due.short)}</span>`;
   else if (isNext && !past) right = soon(start, now);
   const meta = task ? ["마감", it.subject_name] : it.kind === "class" ? ["수업", it.location] : [it.provider === "google" ? "구글 캘린더" : "일정", it.location];
-  return `<li class="it k-${it.kind}${tone}${past || done ? " past" : ""}"${it.kind === "class" && it.subject_color ? ` style="--c:${esc(it.subject_color)}"` : ""}>
+  return `<li class="it${past || done ? " past" : ""}">
     <span class="time">${hm(start)}${task ? "" : `<small>~${hm(end)}</small>`}</span><i class="bar" aria-hidden="true"></i>
     <div class="body"><p class="t">${esc(it.title)}</p><p class="meta">${meta.filter(Boolean).map(esc).join(" · ")}</p></div>${right}</li>`;
 }
