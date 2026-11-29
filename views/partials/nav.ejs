@@ -1,11 +1,12 @@
 <%
-  // 주 메뉴는 매일 쓰는 5개만. 음성 메모는 오른쪽 마이크 버튼, 리포트·연동·관리자는 프로필 메뉴로
+  // 주 메뉴: 매일 쓰는 5개 + 연동. 넓은 화면(1280px 이상)은 왼쪽 사이드바, 태블릿은 위 메뉴, 휴대폰은 아래 탭 5칸 (모양은 style.css가 같은 마크업으로 바꾼다)
+  // 음성 메모는 서비스의 핵심 행동이라 메뉴와 따로 둔 버튼. 사이드바에서는 '더 보기' 묶음이 프로필 메뉴의 링크를 대신한다
   const links = [
     ["/", "대시보드", "i-home"], ["/tasks", "할 일", "i-checklist"], ["/timetable", "시간표", "i-calendar"],
-    ["/memos", "메모", "i-note"], ["/inbox", "받은 편지함", "i-mail"],
+    ["/memos", "메모", "i-note"], ["/inbox", "받은 편지함", "i-mail"], ["/settings", "연동", "i-link"],
   ];
-  const more = [["/share", "일정 공유"], ["/report", "주간 리포트"], ["/settings", "연동 설정"]];
-  if (user.role === "admin") more.push(["/admin", "관리자"]);
+  const more = [["/share", "일정 공유", "i-export"], ["/report", "주간 리포트", "i-chart"], ["/settings", "연동 설정", "i-link"]];
+  if (user.role === "admin") more.push(["/admin", "관리자", "i-shield"]);
   // 지금 화면: 과목 모아보기는 시간표, 메모 상세는 메모로 표시
   const current = path.startsWith("/subjects/") ? "/timetable" : path.startsWith("/memos") ? "/memos" : path;
   const isActive = (href) => (href === "/" ? current === "/" : current === href || current.startsWith(href + "/"));
@@ -15,7 +16,13 @@
   <a class="brand" href="/"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-name">보이스 플래너</span></a>
   <nav class="gnav-links" aria-label="주 메뉴">
     <% links.forEach(([href, label, icon]) => { %>
-      <a href="<%= href %>" <%- isActive(href) ? 'aria-current="page"' : '' %>><svg class="i" aria-hidden="true"><use href="#<%= icon %>"/></svg><span class="lbl"><%= label %></span><% if (href === "/inbox") { %><span class="nav-badge" id="nav-inbox-badge"></span><% } %></a>
+      <a href="<%= href %>" <%- isActive(href) ? 'aria-current="page"' : '' %><%- href === "/settings" ? ' class="desk-only"' : '' %>><svg class="i" aria-hidden="true"><use href="#<%= icon %>"/></svg><span class="lbl"><%= label %></span><% if (href === "/inbox") { %><span class="nav-badge" id="nav-inbox-badge"></span><% } %></a>
+    <% }) %>
+  </nav>
+  <nav class="gnav-more" aria-label="더 보기">
+    <p class="side-label" aria-hidden="true">더 보기</p>
+    <% more.forEach(([href, label, icon]) => { %>
+      <a href="<%= href %>" <%- isActive(href) ? 'aria-current="page"' : '' %>><svg class="i" aria-hidden="true"><use href="#<%= icon %>"/></svg><span class="lbl"><%= label %></span></a>
     <% }) %>
   </nav>
   <div class="gnav-user">
