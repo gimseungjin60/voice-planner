@@ -4,7 +4,7 @@ const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 const kstNow = () => new Date(Date.now() + 9 * 3600000).toISOString().replace("T", " ").slice(0, 19);
 const addDays = (ymd, n) => new Date(Date.parse(ymd) + n * 86400000).toISOString().slice(0, 10);
 const hm = (v) => v.slice(11, 16);
-// 마감이 급한 정도는 글자 색 하나로만 보여 준다: 오늘·지남 = 빨강(red), 사흘 안 = 검정(near), 그 뒤 = 회색(far). 칩 바탕색은 쓰지 않는다
+// 마감이 급한 정도: 오늘·지남 = 빨간 알약(red), 사흘 안 = 검정 글자(near), 그 뒤 = 회색 글자(far)
 const dueTone = (cls) => (cls.includes("due-red") ? "red" : cls.includes("due-orange") ? "near" : "far");
 // 마감 시각을 말하듯: 오늘 21:00 · 내일 18:00 · 12/2 (수) 23:59
 function dueWhen(due) {
@@ -86,10 +86,10 @@ function renderTop(s) {
   $("top-list").innerHTML = s.top.length
     ? s.top
         .map((t) => {
-          // 한 줄 = 체크 | 제목 / 과목 · 고른 이유 | D-day / 마감 시각 (칩·과목색 점 없이 글자만)
+          // 한 줄 = 체크(과목색) | 제목 / 과목 · 고른 이유 | D-day / 마감 시각
           const { short, cls } = dueInfo(t.due_at);
           return `<li data-id="${t.task_id}" data-status="${esc(t.status || "todo")}">
-            <button class="check" type="button" aria-label="${esc(t.title)} 완료로 표시"></button>
+            <button class="check" type="button"${t.subject_color ? ` style="--c:${esc(t.subject_color)}"` : ""} aria-label="${esc(t.title)} 완료로 표시"></button>
             <p class="t">${esc(t.title)}</p>
             ${t.due_at ? `<p class="when ${dueTone(cls)}"><b>${esc(short)}</b><span>${esc(dueWhen(t.due_at))}</span></p>` : ""}
             <p class="meta">${[t.subject_name, t.reason].filter(Boolean).map(esc).join(`<i aria-hidden="true"> · </i>`)}</p>
@@ -147,7 +147,7 @@ function soon(start, now) {
 }
 
 // 한 줄 = 시각 | 막대 | 제목 + (종류 · 과목/장소) | 상태(글자)
-// 막대는 색을 쓰지 않는다: 앞으로 올 일은 검정, 지난 일은 옅은 회색. 급한 마감만 오른쪽 글자가 빨강
+// 막대 색: 수업·마감은 과목색, 일정은 파랑, 과목 없는 마감은 회색. 급한 마감만 오른쪽이 빨간 알약
 function itemHtml(it, now, isNext) {
   const task = it.kind === "task";
   const start = task ? it.due_at : it.start_at;
@@ -159,7 +159,7 @@ function itemHtml(it, now, isNext) {
   if (task) right = done ? `<span class="st">완료</span>` : `<span class="st ${dueTone(due.cls)}">${esc(due.short)}</span>`;
   else if (isNext && !past) right = soon(start, now);
   const meta = task ? ["마감", it.subject_name] : it.kind === "class" ? ["수업", it.location] : [it.provider === "google" ? "구글 캘린더" : "일정", it.location];
-  return `<li class="it${past || done ? " past" : ""}">
+  return `<li class="it k-${it.kind}${past || done ? " past" : ""}"${it.kind !== "event" && it.subject_color ? ` style="--c:${esc(it.subject_color)}"` : ""}>
     <span class="time">${hm(start)}${task ? "" : `<small>~${hm(end)}</small>`}</span><i class="bar" aria-hidden="true"></i>
     <div class="body"><p class="t">${esc(it.title)}</p><p class="meta">${meta.filter(Boolean).map(esc).join(" · ")}</p></div>${right}</li>`;
 }

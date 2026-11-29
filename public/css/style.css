@@ -63,6 +63,10 @@
   --green-text: #1f7a35;
   --green-tint: #eaf7ed;
 
+  /* AI가 고른 것 표시 (대시보드 'AI 추천'). 음성 메모 출처 배지와 같은 보라 */
+  --violet: #8e44ec;
+  --violet-tint: #f4ecfe;
+
   --gray-dot: #8e8e93;
   --gray-dot-2: #c7c7cc;
 
@@ -6503,12 +6507,48 @@ a.wb-block:hover {
 }
 
 /* ---------- 숫자 4칸 · 카드 두 장 ----------
-   2026-11-29 저녁에 다시 다듬음 ("눈에 안 들어오고 밋밋하다, 색이 많아 복잡하다")
-   - 색은 검정·회색에 빨강 하나만: 오늘 마감·지난 마감·'지금' 선. 과목색 점과 주황·초록·파랑 칩 바탕은 이 구역에서 쓰지 않는다
-     (과목색은 바로 아래 시간표에서만. 급한 정도는 색 세 가지 대신 빨강 → 검정 → 회색 글자로)
-   - 칸은 전부 같은 모양: 흰 바탕 + 가는 선 + 아주 옅은 그림자 (입력창과 같은 말투). 회색 칸과 선 카드를 섞지 않는다
-   - 순서는 글자 크기로만 만든다: 숫자 34 → 카드 제목 18 → 줄 제목 16 → 설명 13
-   - 한 줄에서 눈이 갈 곳은 둘뿐: 왼쪽 제목, 오른쪽 D-day (칩 대신 글자) */
+   2026-11-29 저녁에 두 번 다듬음
+   1차 "색이 많아 복잡하다" → 칩 바탕색·과목색 점을 빼고 글자로. 2차 "이젠 밋밋하다, 색감을 조금" → 색을 작은 표시에만 되살림
+   - 글자는 전부 검정·회색. 색은 작은 표시에만: 아이콘 칸(옅은 바탕 + 진한 아이콘), 체크 동그라미·타임라인 막대(과목색), 급한 마감 알약(빨강), 'AI 추천'(보라), '지금' 선
+     (참고: 지표 카드는 제목·값·작은 배지를 늘 같은 자리에(Shopify 지표 카드), AI가 만든 것만 은은하게 표시(Homebase), 타임라인은 색 구분(Structured))
+   - 칸은 전부 같은 모양: 흰 바탕 + 가는 선 + 아주 옅은 그림자 (입력창과 같은 말투)
+   - 순서는 글자 크기로: 숫자 34 → 카드 제목 18 → 줄 제목 16 → 설명 13 */
+/* 아이콘 칸: 숫자 칸 오른쪽 위, 카드 제목 앞 */
+.d-ico {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--fill-1);
+  color: var(--ink-3);
+}
+.d-ico .i {
+  width: 17px;
+  height: 17px;
+}
+.d-ico.blue {
+  background: var(--blue-tint);
+  color: var(--blue);
+}
+.d-ico.orange {
+  background: var(--orange-tint);
+  color: var(--orange-text);
+}
+.d-ico.red {
+  background: var(--red-tint);
+  color: var(--red);
+}
+.d-ico.green {
+  background: var(--green-tint);
+  color: var(--green-text);
+}
+.d-ico.violet {
+  background: var(--violet-tint);
+  color: var(--violet);
+}
 .d-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -6540,17 +6580,24 @@ a.wb-block:hover {
   transform: scale(0.98);
 }
 .d-stat .label {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
   color: var(--ink-3);
   font-size: 14px;
   font-weight: 500;
   line-height: 20px;
+}
+.d-stat .d-ico {
+  margin: -2px -4px 0 0;
 }
 .d-stat .value {
   display: flex;
   align-items: baseline;
   gap: 3px;
   height: 44px;
-  margin-top: 4px;
+  margin-top: -4px;
   font-size: var(--fs-stat);
   line-height: 44px;
   letter-spacing: -0.04em;
@@ -6617,6 +6664,9 @@ a.wb-block:hover {
   min-height: 38px;
   margin-bottom: 6px;
 }
+.d-card-head .d-ico {
+  margin-right: 2px;
+}
 .d-card-head h2 {
   font-size: 18px;
   font-weight: 700;
@@ -6632,20 +6682,19 @@ a.wb-block:hover {
 .d-card-head .seg {
   margin-left: auto;
 }
-/* 'AI 추천': 파란 배지 대신 회색 글자 한 줄 */
+/* 'AI 추천': 보라 글자 알약 (AI가 고른 목록이라는 표시는 이것 하나) */
 .d-ai {
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: 4px;
-  color: var(--ink-3);
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  background: var(--violet-tint);
+  color: var(--violet);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
-}
-.d-ai .i {
-  width: 13px;
-  height: 13px;
 }
 .d-more {
   display: inline-flex;
@@ -6723,15 +6772,21 @@ a.wb-block:hover {
 .d-top > li:not(.empty):not(.skeleton):hover {
   background: var(--fill-3);
 }
+/* 체크 동그라미는 과목색 (과목이 없으면 회색). 아래 시간표와 같은 색이라 어느 과목 일인지 색으로도 읽힌다 */
 .d-top .check {
   width: 22px;
   height: 22px;
   margin-top: 1px;
-  border-color: var(--gray-dot-2);
+  border: 2px solid var(--c, var(--gray-dot-2));
+  background-color: color-mix(in srgb, var(--c, #fff) 10%, #fff);
+}
+.d-top button.check:hover {
+  border-color: var(--c, var(--ink-2));
+  background-color: color-mix(in srgb, var(--c, #fff) 22%, #fff);
 }
 .d-top .check.on {
-  border-color: var(--ink);
-  background-color: var(--ink);
+  border-color: var(--c, var(--ink));
+  background-color: var(--c, var(--ink));
 }
 .d-top .t {
   display: -webkit-box;
@@ -6778,8 +6833,16 @@ a.wb-block:hover {
   font-size: 13px;
   line-height: 20px;
 }
-.d-top .when.red b {
+/* 급한 마감(오늘·지남)만 빨간 알약 */
+.d-top .when.red b,
+.d-tl .st.red {
+  padding: 0 9px;
+  border-radius: var(--r-pill);
+  background: var(--red-tint);
   color: var(--red);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 24px;
 }
 .d-top .when.far b {
   color: var(--ink-3);
@@ -6836,12 +6899,15 @@ a.wb-block:hover {
   font-weight: 500;
   line-height: 18px;
 }
-/* 막대는 색을 쓰지 않는다: 앞으로 올 일은 검정, 지난 일은 옅은 회색 */
+/* 막대 색: 수업·마감은 과목색, 일정은 파랑, 과목 없는 마감은 회색. 지난 일은 옅게 */
 .d-tl .bar {
   align-self: stretch;
   min-height: 40px;
   border-radius: 2px;
-  background: var(--ink);
+  background: var(--c, var(--gray-dot));
+}
+.d-tl .k-event .bar {
+  background: var(--blue);
 }
 .d-tl .t {
   overflow: hidden;
@@ -6868,10 +6934,6 @@ a.wb-block:hover {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.d-tl .st.red {
-  color: var(--red);
-  font-weight: 700;
-}
 .d-tl .st.near {
   color: var(--ink);
 }
@@ -6881,7 +6943,7 @@ a.wb-block:hover {
   font-weight: 500;
 }
 .d-tl li.past .bar {
-  background: var(--line);
+  opacity: 0.3;
 }
 /* 지금: 빨간 시각 + 가는 선 */
 .d-tl > li.now {
