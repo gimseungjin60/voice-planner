@@ -7,6 +7,16 @@
 - AI: Claude(할 일 정리·음성 비서·브리핑·메일 요약) · OpenAI(강의 녹음 받아쓰기·브리핑 음성) · 브라우저 Web Speech API(한국어 STT/TTS)
 - DB: 테이블 11개 ([schema.sql](schema.sql), [ERD](docs/ERD.md))
 
+## 시연 영상 (2분)
+[![보이스 플래너 시연 영상 보기](docs/demo/demo-poster.jpg)](https://github.com/gimseungjin60/voice-planner/raw/main/docs/demo/demo.mp4)
+
+그림을 누르면 영상이 열려요 ([demo.mp4](docs/demo/demo.mp4), 1분 59초, 소리 있음). 말로 메모 → AI가 할 일 정리 → 음성 비서 → 받은 편지함 순서로 보여 줘요.
+
+## DB 구조 (ERD)
+![보이스 플래너 ERD](docs/demo/erd.png)
+
+MySQL 8, 테이블 11개. `users`가 중심이고 9개 테이블이 `user_id`로 회원을 참조해서 모든 쿼리가 본인 데이터만 읽어요. 컬럼까지 글로 보려면 [docs/ERD.md](docs/ERD.md), 원본은 [schema.sql](schema.sql).
+
 ## 주요 기능
 | 기능 | 설명 |
 |---|---|
