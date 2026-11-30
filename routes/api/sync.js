@@ -28,9 +28,10 @@ router.post("/calendar", async (req, res, next) => {
       );
     }
     // 이번 동기화에서 갱신되지 않은(=구글에서 지워진) 범위 안 구글 일정 삭제
+    // 시연용 예시 일정(external_id가 demo_gcal_로 시작, scripts/seed-demo.js)은 구글에 없으니 지우지 않는다
     const [del] = await pool.query(
-      "DELETE FROM events WHERE user_id = ? AND provider = 'google' AND start_at <= ? AND end_at >= ? AND (synced_at IS NULL OR synced_at < ?)",
-      [userId, `${to} 23:59:59`, `${from} 00:00:00`, now],
+      "DELETE FROM events WHERE user_id = ? AND provider = 'google' AND start_at <= ? AND end_at >= ? AND (synced_at IS NULL OR synced_at < ?) AND external_id NOT LIKE ?",
+      [userId, `${to} 23:59:59`, `${from} 00:00:00`, now, "demo\\_gcal\\_%"],
     );
     await pool.query("UPDATE integrations SET last_synced_at = ? WHERE user_id = ? AND provider = 'google'", [now, userId]);
     res.json({ ok: true, data: { synced: events.length, removed: del.affectedRows } });
